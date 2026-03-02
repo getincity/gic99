@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GETINCITY Broadband — High-Speed Internet, Aurangabad</title>
+<meta name="description" content="Fast, reliable broadband internet in Aurangabad. Plans starting ₹399/month. Check coverage, request installation."/>
+<link rel="stylesheet" href="style.css"/>
+<link rel="manifest" href="manifest.json"/>
+<style>
+/* ── PAGE-SPECIFIC ── */
+.hero {
+  padding: 80px 0 64px;
+  background: linear-gradient(135deg, var(--bg) 0%, var(--blue-dim) 100%);
+  position: relative; overflow: hidden;
+}
+[data-theme="dark"] .hero { background: linear-gradient(135deg, var(--bg) 0%, #0d1a3a 100%); }
+.hero::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 70% 50%, rgba(37,99,235,.12) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-grid { display: grid; grid-template-columns: 1fr 440px; gap: 56px; align-items: center; position: relative; z-index: 1; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--blue-dim); color: var(--blue);
+  padding: 6px 14px; border-radius: 100px;
+  font-size: .78rem; font-weight: 600; letter-spacing: .3px;
+  margin-bottom: 22px;
+}
+.hero-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.hero h1 { margin-bottom: 18px; }
+.hero-sub { max-width: 420px; margin-bottom: 32px; }
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
+.hero-stats { display: flex; gap: 28px; flex-wrap: wrap; }
+.hero-stat-item .num {
+  font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--blue); line-height: 1;
+}
+.hero-stat-item .lbl { font-size: .75rem; color: var(--text-2); font-weight: 500; margin-top: 3px; }
+.stat-divider { width: 1px; background: var(--border); }
+
+/* Speed visual */
+.hero-visual {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-xl); padding: 32px 28px;
+  box-shadow: var(--shadow-lg);
+}
+.speed-display {
+  text-align: center; padding: 20px 0;
+  border-bottom: 1px solid var(--border); margin-bottom: 20px;
+}
+.speed-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 3.5rem; color: var(--blue); line-height: 1;
+}
+.speed-unit { font-size: .85rem; color: var(--text-2); margin-top: 4px; font-weight: 500; }
+.speed-bar-wrap { width: 100%; height: 8px; background: var(--surface2); border-radius: 4px; margin: 12px 0; overflow: hidden; }
+.speed-bar-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--blue), #60a5fa);
+  width: 75%; animation: speedPulse 2s ease-in-out infinite;
+}
+@keyframes speedPulse { 0%,100% { opacity: 1; } 50% { opacity: .7; } }
+.ping-row { display: flex; justify-content: space-between; font-size: .8rem; color: var(--text-2); margin-top: 6px; }
+.plan-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.plan-mini {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 14px; text-align: center; cursor: pointer;
+  transition: border-color .14s, box-shadow .14s;
+}
+.plan-mini:hover { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-dim); }
+.plan-mini .spd { font-weight: 700; color: var(--blue); font-size: .95rem; }
+.plan-mini .prc { font-size: .78rem; color: var(--text-2); margin-top: 2px; }
+
+/* Features */
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.feature-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 28px 24px;
+  transition: border-color .14s, box-shadow .14s;
+}
+.feature-card:hover { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-dim); }
+.feature-icon {
+  width: 52px; height: 52px; border-radius: var(--r-md);
+  background: var(--blue-dim); display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; margin-bottom: 18px;
+}
+
+/* Plans */
+.plans-section { background: var(--surface); }
+.plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+.plan-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 28px 22px;
+  position: relative; transition: all .15s;
+}
+.plan-card:hover { border-color: var(--blue); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.plan-card.popular {
+  border-color: var(--blue); background: var(--blue);
+  color: #fff; box-shadow: var(--shadow-lg);
+}
+.plan-card.popular .plan-price, .plan-card.popular .plan-speed { color: #fff; }
+.plan-card.popular .plan-feature, .plan-card.popular .plan-name { color: rgba(255,255,255,.8); }
+.popular-tag {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  background: var(--orange); color: #fff;
+  font-size: .7rem; font-weight: 700; padding: 4px 12px; border-radius: 100px;
+  letter-spacing: .4px;
+}
+.plan-name { font-size: .78rem; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+.plan-speed { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--blue); line-height: 1; }
+.plan-data  { font-size: .8rem; color: var(--text-2); margin: 4px 0 16px; }
+.plan-price { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+.plan-price sup { font-size: .85rem; font-weight: 600; }
+.plan-validity { font-size: .75rem; color: var(--text-2); margin-bottom: 20px; }
+.plan-features { margin-bottom: 20px; }
+.plan-feature {
+  font-size: .82rem; color: var(--text-2); padding: 5px 0;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.plan-card.popular .plan-feature { border-color: rgba(255,255,255,.15); }
+.plan-feature::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+.plan-card.popular .plan-feature::before { color: #86efac; }
+
+/* Pincode Checker */
+.pincode-section { background: var(--bg); }
+.checker-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-xl); padding: 40px; max-width: 600px; margin-inline: auto;
+  box-shadow: var(--shadow-md); text-align: center;
+}
+.checker-input-row { display: flex; gap: 10px; margin: 20px 0; }
+.checker-result {
+  padding: 14px 20px; border-radius: var(--r-md);
+  font-weight: 600; font-size: .9rem; display: none;
+}
+.checker-result.covered  { background: var(--green-dim); color: var(--green); display: block; }
+.checker-result.uncovered { background: var(--red-dim); color: var(--red); display: block; }
+
+/* Contact */
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.contact-item { display: flex; gap: 14px; margin-bottom: 18px; }
+.contact-icon {
+  width: 42px; height: 42px; border-radius: var(--r-sm);
+  background: var(--blue-dim); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+}
+.contact-lbl { font-size: .73rem; color: var(--text-2); font-weight: 500; }
+.contact-val { font-size: .92rem; font-weight: 500; margin-top: 2px; }
+
+/* WhatsApp floating */
+.wa-float {
+  position: fixed; bottom: 24px; right: 24px; z-index: 400;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #25d366; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; box-shadow: 0 4px 20px rgba(37,211,102,.45);
+  cursor: pointer; border: none; text-decoration: none;
+  transition: transform .14s, box-shadow .14s;
+}
+.wa-float:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(37,211,102,.55); }
+
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-visual { display: none; }
+  .features-grid { grid-template-columns: 1fr 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .features-grid { grid-template-columns: 1fr; }
+  .plans-grid { grid-template-columns: 1fr; }
+  .checker-input-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════ NAV ════ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">
+      GETINCITY<span class="dot">BROADBAND</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#plans">Plans</a></li>
+      <li><a href="#coverage">Coverage</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-end">
+      <button class="btn-icon" id="themeBtn" onclick="toggleTheme()" title="Toggle theme"></button>
+      <a class="btn btn-outline btn-sm" href="login.html">Login</a>
+      <a class="btn btn-primary btn-sm" href="signup.html">Sign Up</a>
+      <a class="btn btn-whatsapp btn-sm" href="https://wa.me/917028099480" target="_blank">WhatsApp</a>
+      <a class="btn btn-ghost btn-sm" href="admin-dashboard.html">Admin</a>
+      <button class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="#home" onclick="closeMob()">Home</a>
+  <a href="#plans" onclick="closeMob()">Plans</a>
+  <a href="#coverage" onclick="closeMob()">Coverage</a>
+  <a href="#contact" onclick="closeMob()">Contact</a>
+  <div class="sep"></div>
+  <a href="login.html">Login</a>
+  <a href="signup.html">Sign Up</a>
+  <a href="https://wa.me/917028099480" target="_blank">💬 WhatsApp Support</a>
+  <a href="admin-dashboard.html">Admin Panel</a>
+</div>
+
+<!-- ════ HERO ════ -->
+<section class="hero" id="home">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-badge"><span class="hero-badge-dot"></span>Serving 450+ Happy Customers</div>
+      <h1>Fast Internet,<br><span style="color:var(--blue)">Your City.</span></h1>
+      <p class="lead hero-sub">High-speed broadband for Aurangabad residents and businesses. Plans starting at ₹399/month with unlimited data.</p>
+      <div class="hero-btns">
+        <a class="btn btn-primary btn-lg" href="#plans">View Plans</a>
+        <a class="btn btn-outline btn-lg" href="installation.html">Request Installation</a>
+        <a class="btn btn-whatsapp btn-lg" href="https://wa.me/917028099480" target="_blank">
+          💬 WhatsApp
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat-item"><div class="num">450+</div><div class="lbl">Customers</div></div>
+        <div class="stat-divider"></div>
+        <div class="hero-stat-item"><div class="num">300</div><div class="lbl">Mbps Max</div></div>
+        <div class="stat-divider"></div>
+        <div class="hero-stat-item"><div class="num">24/7</div><div class="lbl">Support</div></div>
+        <div class="stat-divider"></div>
+        <div class="hero-stat-item"><div class="num">99.5%</div><div class="lbl">Uptime</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="speed-display">
+        <div class="speed-num" id="heroSpeed">150</div>
+        <div class="speed-unit">Mbps Download</div>
+        <div class="speed-bar-wrap"><div class="speed-bar-fill"></div></div>
+        <div class="ping-row"><span>↑ 75 Mbps Upload</span><span>Ping 4ms</span></div>
+      </div>
+      <p style="font-size:.8rem;color:var(--text-2);text-align:center;margin-bottom:14px">Choose a plan:</p>
+      <div class="plan-mini-grid" id="miniPlans">
+        <div class="plan-mini"><div class="spd">20 Mbps</div><div class="prc">₹399/mo</div></div>
+        <div class="plan-mini"><div class="spd">75 Mbps</div><div class="prc">₹799/mo</div></div>
+        <div class="plan-mini"><div class="spd">150 Mbps</div><div class="prc">₹1099/mo</div></div>
+        <div class="plan-mini"><div class="spd">300 Mbps</div><div class="prc">₹1499/mo</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ FEATURES ════ -->
+<section class="section" id="services">
+  <div class="container">
+    <div class="section-header">
+      <p class="eyebrow">Why Choose Us</p>
+      <h2>Built for Aurangabad</h2>
+      <p class="lead">Reliable local ISP with real customer support — not a call centre 1000 km away.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Ultra-Fast Speeds</h3>
+        <p style="font-size:.87rem;color:var(--text-2);line-height:1.65">Plans from 20 Mbps to 300 Mbps. Stream 4K, game online, video call — all simultaneously.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📶</div>
+        <h3>Unlimited Data</h3>
+        <p style="font-size:.87rem;color:var(--text-2);line-height:1.65">No data caps, no throttling. Use as much as you need — we mean truly unlimited.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛠️</div>
+        <h3>Local Support</h3>
+        <p style="font-size:.87rem;color:var(--text-2);line-height:1.65">Our technicians are based in Aurangabad. Fast response, same-day resolution most times.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Secure Connection</h3>
+        <p style="font-size:.87rem;color:var(--text-2);line-height:1.65">Fiber-grade infrastructure with network-level security. Your data stays private.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>No Hidden Charges</h3>
+        <p style="font-size:.87rem;color:var(--text-2);line-height:1.65">What you see is what you pay. GST-inclusive pricing, no surprise bills, ever.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🚀</div>
+        <h3>Quick Installation</h3>
+        <p style="font-size:.87rem;color:var(--text-2);line-height:1.65">Request online — our team installs within 24–48 hours in covered areas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ PLANS ════ -->
+<section class="section plans-section" id="plans">
+  <div class="container">
+    <div class="section-header">
+      <p class="eyebrow">Internet Plans</p>
+      <h2>Simple, Honest Pricing</h2>
+      <p class="lead">All plans include unlimited data. GST applicable as per government norms.</p>
+    </div>
+    <div class="plans-grid" id="plansGrid">
+      <!-- Loaded dynamically from Firestore, fallback static below -->
+      <div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-2)">
+        <div class="spinner" style="margin:0 auto 12px"></div>Loading plans…
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:24px;font-size:.83rem;color:var(--text-2)">
+      All prices exclusive of 18% GST. Installation charges may apply. 
+      <a href="installation.html" style="color:var(--blue)">Request Installation →</a>
+    </p>
+  </div>
+</section>
+
+<!-- ════ COVERAGE / PINCODE ════ -->
+<section class="section pincode-section" id="coverage">
+  <div class="container">
+    <div class="section-header" style="text-align:center">
+      <p class="eyebrow">Coverage</p>
+      <h2>Check Your Area</h2>
+      <p class="lead" style="margin-inline:auto">Enter your pincode to instantly check if GETINCITY is available in your locality.</p>
+    </div>
+    <div class="checker-card">
+      <div id="geoStatus" style="font-size:.82rem;color:var(--text-2);margin-bottom:8px">
+        📍 Or <button onclick="detectLocation()" style="background:none;border:none;color:var(--blue);cursor:pointer;font-weight:600;font-size:.82rem">use my location</button> to auto-detect
+      </div>
+      <div class="checker-input-row">
+        <input class="fi" id="pincodeInput" placeholder="Enter 6-digit pincode (e.g. 431001)" maxlength="6" type="number" style="flex:1"/>
+        <button class="btn btn-primary" onclick="checkPincode()">Check Coverage</button>
+      </div>
+      <div class="checker-result" id="checkerResult"></div>
+      <p style="font-size:.78rem;color:var(--text-2);margin-top:12px">
+        Covered pincodes: Aurangabad city & surrounding areas (431001 – 431010)
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ════ CONTACT ════ -->
+<section class="section" id="contact">
+  <div class="container">
+    <div class="section-header">
+      <p class="eyebrow">Contact Us</p>
+      <h2>Get In Touch</h2>
+      <p class="lead">Questions? Our local team is here to help. We respond within a few hours.</p>
+    </div>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <div><div class="contact-lbl">Support Email</div><div class="contact-val">support@getincity.com</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">💬</div>
+          <div>
+            <div class="contact-lbl">WhatsApp Support</div>
+            <div class="contact-val">
+              <a href="https://wa.me/917028099480" target="_blank" style="color:var(--blue)">+91 70280 99480</a>
+            </div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div><div class="contact-lbl">Billing Address</div><div class="contact-val">Arif Colony, Aurangabad, Maharashtra</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <div><div class="contact-lbl">Support Hours</div><div class="contact-val">Mon–Sat, 9 AM – 8 PM IST</div></div>
+        </div>
+        <div style="margin-top:24px">
+          <a class="btn btn-whatsapp btn-lg" href="https://wa.me/917028099480" target="_blank">
+            💬 Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Send a Message</span></div>
+        <div class="card-body">
+          <div id="contactAlert"></div>
+          <div class="fg"><label class="fl" for="cName">Your Name</label><input class="fi" id="cName" placeholder="Rahul Sharma"/></div>
+          <div class="grid-2">
+            <div class="fg"><label class="fl" for="cPhone">Mobile Number</label><input class="fi" id="cPhone" placeholder="+91 XXXXX XXXXX" type="tel"/></div>
+            <div class="fg"><label class="fl" for="cEmail">Email</label><input class="fi" id="cEmail" type="email" placeholder="you@example.com"/></div>
+          </div>
+          <div class="fg"><label class="fl" for="cMsg">Message</label><textarea class="ft" id="cMsg" placeholder="How can we help you?"></textarea></div>
+          <button class="btn btn-primary btn-full" onclick="sendContact()">Send Message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ FOOTER ════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">GETINCITY</div>
+        <p class="footer-desc">High-speed broadband internet for Aurangabad. Serving 450+ happy customers with reliable, affordable plans.</p>
+        <div style="margin-top:16px;display:flex;gap:10px">
+          <a class="btn btn-whatsapp btn-sm" href="https://wa.me/917028099480" target="_blank">💬 WhatsApp</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="#plans">Plans &amp; Pricing</a>
+        <a href="#coverage">Coverage Area</a>
+        <a href="installation.html">Request Installation</a>
+        <a href="#contact">Contact Us</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="login.html">Customer Login</a>
+        <a href="signup.html">New Connection</a>
+        <a href="admin-dashboard.html">Admin Panel</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="mailto:support@getincity.com">support@getincity.com</a>
+        <a href="https://wa.me/917028099480">+91 70280 99480</a>
+        <a href="#">Arif Colony, Aurangabad</a>
+        <a href="#">Maharashtra 431001</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 GETINCITY Broadband. All rights reserved.</span>
+      <span>GST Registered · Aurangabad, Maharashtra</span>
+    </div>
+  </div>
+</footer>
+
+<!-- WhatsApp Float -->
+<a class="wa-float" href="https://wa.me/917028099480" target="_blank" title="Chat on WhatsApp">💬</a>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { getPlans, getCoveredPincodes } from "./firestore.js";
+
+// ── Theme ──────────────────────────────────────────────────
+const ICONS = { light: '🌙', dark: '☀️' };
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.getElementById('themeBtn').textContent = ICONS[t];
+  localStorage.setItem('gic-theme', t);
+}
+window.toggleTheme = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+applyTheme(localStorage.getItem('gic-theme') || 'light');
+
+// ── Mobile Nav ─────────────────────────────────────────────
+window.toggleMob = () => document.getElementById('mobNav').classList.toggle('open');
+window.closeMob  = () => document.getElementById('mobNav').classList.remove('open');
+
+// ── Load Plans ─────────────────────────────────────────────
+async function loadPlans() {
+  const plans = await getPlans();
+  const grid = document.getElementById('plansGrid');
+  if (!plans.length) { grid.innerHTML = '<p style="text-align:center;color:var(--text-2)">No plans available.</p>'; return; }
+  grid.innerHTML = plans.filter(p => p.active !== false).map(p => `
+    <div class="plan-card ${p.popular ? 'popular' : ''}">
+      ${p.popular ? '<div class="popular-tag">MOST POPULAR</div>' : ''}
+      <div class="plan-name">${p.name || 'Plan'}</div>
+      <div class="plan-speed">${p.speed || ''}</div>
+      <div class="plan-data">${p.data || 'Unlimited'} Data</div>
+      <div class="plan-price"><sup>₹</sup>${(p.price || 0).toLocaleString()}</div>
+      <div class="plan-validity">per ${p.validity || '30 days'}</div>
+      <div class="plan-features">
+        <div class="plan-feature">Unlimited Data</div>
+        <div class="plan-feature">24/7 Support</div>
+        <div class="plan-feature">No Hidden Charges</div>
+        <div class="plan-feature">Static IP Available</div>
+      </div>
+      <a class="btn ${p.popular ? 'btn-outline' : 'btn-primary'} btn-full" 
+         href="https://wa.me/917028099480?text=I+want+to+subscribe+to+the+${encodeURIComponent(p.name||'')+('+%E2%82%B9'+p.price+'/month')}" 
+         target="_blank">Get This Plan</a>
+    </div>`).join('');
+}
+loadPlans();
+
+// ── Pincode Checker ────────────────────────────────────────
+let coveredPincodes = [];
+getCoveredPincodes().then(p => { coveredPincodes = p; });
+
+window.checkPincode = async function() {
+  const pin = document.getElementById('pincodeInput').value.trim();
+  const res = document.getElementById('checkerResult');
+  if (pin.length !== 6) { res.className = 'checker-result uncovered'; res.textContent = 'Please enter a valid 6-digit pincode.'; return; }
+  const covered = coveredPincodes.includes(pin);
+  res.className = `checker-result ${covered ? 'covered' : 'uncovered'}`;
+  res.textContent = covered
+    ? `✅ Great news! GETINCITY is available at pincode ${pin}. Request installation now!`
+    : `❌ Sorry, ${pin} is not yet covered. We're expanding — contact us to be notified.`;
+  if (covered) {
+    res.innerHTML += ` <a href="installation.html" style="color:inherit;font-weight:700;margin-left:8px">→ Install Now</a>`;
+  }
+};
+
+window.detectLocation = function() {
+  const s = document.getElementById('geoStatus');
+  s.textContent = '📍 Detecting location…';
+  if (!navigator.geolocation) { s.textContent = '📍 Geolocation not supported by your browser.'; return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      s.innerHTML = `📍 Location detected (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}). <em>Enter your pincode to verify coverage.</em>`;
+      // In production: use reverse geocoding API to get pincode
+    },
+    () => { s.textContent = '📍 Location access denied. Please enter pincode manually.'; }
+  );
+};
+
+// ── Contact Form ───────────────────────────────────────────
+window.sendContact = async function() {
+  const name  = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  const email = document.getElementById('cEmail').value.trim();
+  const msg   = document.getElementById('cMsg').value.trim();
+  const alert = document.getElementById('contactAlert');
+  if (!name || !phone || !msg) { alert.className='alert alert-error'; alert.textContent='Please fill in Name, Phone, and Message.'; return; }
+  // Redirect to WhatsApp with pre-filled message
+  const wa = `https://wa.me/917028099480?text=${encodeURIComponent(`*New Enquiry from Website*\nName: ${name}\nPhone: ${phone}\nEmail: ${email}\nMessage: ${msg}`)}`;
+  window.open(wa, '_blank');
+  alert.className='alert alert-success'; alert.textContent='Redirecting to WhatsApp…';
+  setTimeout(() => alert.textContent = '', 3000);
+};
+
+// ── Toast helper ───────────────────────────────────────────
+window.showToast = (msg, type = '') => {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+};
+</script>
+</body>
+</html>

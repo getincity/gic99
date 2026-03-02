@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Request Installation — GETINCITY Broadband</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.inst-hero {
+  background: linear-gradient(135deg, var(--bg), var(--blue-dim));
+  padding: 56px 0 48px; text-align: center;
+}
+.inst-card {
+  max-width: 680px; margin-inline: auto;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-xl); padding: 40px;
+  box-shadow: var(--shadow-lg);
+}
+.step-badge {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--blue); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: .8rem; font-weight: 700; margin-right: 10px; flex-shrink: 0;
+}
+.step-row { display: flex; align-items: center; margin-bottom: 20px; font-weight: 600; color: var(--text-2); font-size: .85rem; }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">GETINCITY<span class="dot">BROADBAND</span></a>
+    <div class="nav-end">
+      <button class="btn-icon" id="themeBtn" onclick="toggleTheme()"></button>
+      <a class="btn btn-ghost btn-sm" href="index.html">← Back to Home</a>
+    </div>
+  </div>
+</nav>
+
+<div class="inst-hero">
+  <div class="container">
+    <p class="eyebrow">Get Connected</p>
+    <h1 style="margin-bottom:14px">Request Installation</h1>
+    <p class="lead" style="max-width:500px;margin-inline:auto">Fill in your details below and our team will contact you within 24 hours to schedule installation.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div id="successMsg" style="display:none;max-width:680px;margin-inline:auto;margin-bottom:24px">
+      <div class="alert alert-success" style="font-size:1rem;padding:20px;text-align:center">
+        🎉 <strong>Installation request submitted!</strong><br>
+        Our team will call you within 24 hours.<br>
+        <a href="https://wa.me/917028099480" target="_blank" style="color:var(--green);font-weight:700">WhatsApp us for faster response →</a>
+      </div>
+    </div>
+
+    <div class="inst-card" id="instForm">
+      <div style="display:flex;gap:28px;margin-bottom:28px;flex-wrap:wrap">
+        <div class="step-row"><span class="step-badge">1</span>Fill form</div>
+        <div class="step-row"><span class="step-badge">2</span>Team calls you</div>
+        <div class="step-row"><span class="step-badge">3</span>Installation done</div>
+      </div>
+
+      <div id="alertBox"></div>
+      <div class="grid-2">
+        <div class="fg"><label class="fl" for="iName">Full Name *</label><input class="fi" id="iName" placeholder="Rahul Sharma"/></div>
+        <div class="fg"><label class="fl" for="iPhone">Mobile Number *</label><input class="fi" id="iPhone" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+      </div>
+      <div class="fg"><label class="fl" for="iEmail">Email Address</label><input class="fi" id="iEmail" type="email" placeholder="you@example.com (optional)"/></div>
+      <div class="fg"><label class="fl" for="iAddress">Full Address *</label><textarea class="ft" id="iAddress" placeholder="Flat no, Building, Street, Colony, Locality" style="min-height:80px"></textarea></div>
+      <div class="grid-2">
+        <div class="fg"><label class="fl" for="iPincode">Pincode *</label><input class="fi" id="iPincode" placeholder="431001" maxlength="6" type="number"/></div>
+        <div class="fg"><label class="fl" for="iLandmark">Landmark</label><input class="fi" id="iLandmark" placeholder="Near school / mosque / temple"/></div>
+      </div>
+      <div class="grid-2">
+        <div class="fg"><label class="fl" for="iPlan">Preferred Plan *</label>
+          <select class="fs" id="iPlan">
+            <option value="">Choose a plan</option>
+            <option value="Starter 20Mbps ₹399">Starter — ₹399/month (20 Mbps)</option>
+            <option value="Basic 40Mbps ₹599">Basic — ₹599/month (40 Mbps)</option>
+            <option value="Smart 75Mbps ₹799">Smart — ₹799/month (75 Mbps)</option>
+            <option value="Ultra 150Mbps ₹1099">Ultra — ₹1,099/month (150 Mbps)</option>
+            <option value="Pro 300Mbps ₹1499">Pro — ₹1,499/month (300 Mbps)</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl" for="iPreferredDate">Preferred Install Date</label><input class="fi" id="iPreferredDate" type="date"/></div>
+      </div>
+      <div class="fg"><label class="fl" for="iNotes">Additional Notes</label><textarea class="ft" id="iNotes" placeholder="Any specific requirements or questions…" style="min-height:70px"></textarea></div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-lg" id="submitBtn" onclick="submitInstall()">Submit Request</button>
+        <a class="btn btn-whatsapp btn-lg" href="https://wa.me/917028099480?text=I+want+to+request+broadband+installation" target="_blank">💬 WhatsApp Instead</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© 2025 GETINCITY Broadband · Arif Colony, Aurangabad, Maharashtra</span>
+      <span><a href="https://wa.me/917028099480" style="color:var(--blue)">+91 70280 99480</a></span>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/917028099480" target="_blank">💬</a>
+<style>.wa-float{position:fixed;bottom:24px;right:24px;z-index:400;width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 4px 20px rgba(37,211,102,.45);cursor:pointer;border:none;text-decoration:none;transition:transform .14s}</style>
+
+<script type="module">
+import { addInstallationRequest } from "./firestore.js";
+
+const ICONS = { light: '🌙', dark: '☀️' };
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.getElementById('themeBtn').textContent = ICONS[t];
+  localStorage.setItem('gic-theme', t);
+}
+window.toggleTheme = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+applyTheme(localStorage.getItem('gic-theme') || 'light');
+
+// Set min date to today
+document.getElementById('iPreferredDate').min = new Date().toISOString().split('T')[0];
+
+window.submitInstall = async function() {
+  const name    = document.getElementById('iName').value.trim();
+  const phone   = document.getElementById('iPhone').value.trim();
+  const email   = document.getElementById('iEmail').value.trim();
+  const address = document.getElementById('iAddress').value.trim();
+  const pincode = document.getElementById('iPincode').value.trim();
+  const plan    = document.getElementById('iPlan').value;
+  const date    = document.getElementById('iPreferredDate').value;
+  const landmark= document.getElementById('iLandmark').value.trim();
+  const notes   = document.getElementById('iNotes').value.trim();
+  const alertBox= document.getElementById('alertBox');
+  const btn = document.getElementById('submitBtn');
+
+  if (!name || !phone || !address || !pincode || !plan) {
+    alertBox.innerHTML = '<div class="alert alert-error">Please fill all required fields (*).</div>'; return;
+  }
+  if (pincode.length !== 6) {
+    alertBox.innerHTML = '<div class="alert alert-error">Enter a valid 6-digit pincode.</div>'; return;
+  }
+
+  btn.textContent = 'Submitting…'; btn.disabled = true;
+  const result = await addInstallationRequest({
+    name, phone, email, address, pincode, landmark,
+    plan, preferredDate: date, notes, source: "website"
+  });
+  if (result.success) {
+    document.getElementById('instForm').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    alertBox.innerHTML = `<div class="alert alert-error">Error: ${result.error}. Try WhatsApp instead.</div>`;
+    btn.textContent = 'Submit Request'; btn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>

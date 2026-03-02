@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Sign Up — GETINCITY Broadband</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+body { display: flex; flex-direction: column; min-height: 100vh; }
+.auth-page {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 32px 20px; background: var(--bg);
+}
+.auth-card {
+  width: 100%; max-width: 480px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-xl); padding: 36px 36px;
+  box-shadow: var(--shadow-lg);
+}
+.auth-logo { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--blue); text-align: center; margin-bottom: 4px; }
+.auth-tag  { font-size: .78rem; color: var(--text-2); text-align: center; margin-bottom: 24px; }
+.auth-title { font-size: 1.1rem; font-weight: 700; text-align: center; margin-bottom: 20px; }
+.auth-footer { text-align: center; font-size: .83rem; color: var(--text-2); margin-top: 18px; }
+.auth-footer a { color: var(--blue); font-weight: 600; }
+.auth-top { display: flex; justify-content: flex-end; padding: 12px 5% 0; }
+</style>
+</head>
+<body>
+<div class="auth-top">
+  <button class="btn-icon" id="themeBtn" onclick="toggleTheme()"></button>
+</div>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">GETINCITY</div>
+    <div class="auth-tag">New Connection</div>
+    <div class="auth-title">Create your account</div>
+
+    <div id="alertBox"></div>
+    <div class="grid-2">
+      <div class="fg"><label class="fl" for="fname">First Name</label><input class="fi" id="fname" placeholder="Rahul"/></div>
+      <div class="fg"><label class="fl" for="lname">Last Name</label><input class="fi" id="lname" placeholder="Sharma"/></div>
+    </div>
+    <div class="fg"><label class="fl" for="email">Email Address</label><input class="fi" id="email" type="email" placeholder="you@example.com"/></div>
+    <div class="fg"><label class="fl" for="phone">Mobile Number</label><input class="fi" id="phone" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+    <div class="fg"><label class="fl" for="address">Address</label><input class="fi" id="address" placeholder="Flat / Area / Colony"/></div>
+    <div class="grid-2">
+      <div class="fg"><label class="fl" for="pincode">Pincode</label><input class="fi" id="pincode" placeholder="431001" maxlength="6" type="number"/></div>
+      <div class="fg"><label class="fl" for="plan">Preferred Plan</label>
+        <select class="fs" id="plan">
+          <option value="">Select a plan</option>
+          <option value="Starter - ₹399">Starter — ₹399 (20 Mbps)</option>
+          <option value="Basic - ₹599">Basic — ₹599 (40 Mbps)</option>
+          <option value="Smart - ₹799">Smart — ₹799 (75 Mbps)</option>
+          <option value="Ultra - ₹1099">Ultra — ₹1099 (150 Mbps)</option>
+          <option value="Pro - ₹1499">Pro — ₹1499 (300 Mbps)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="fg"><label class="fl" for="pass">Password</label><input class="fi" id="pass" type="password" placeholder="Min 6 characters"/></div>
+      <div class="fg"><label class="fl" for="cpass">Confirm Password</label><input class="fi" id="cpass" type="password" placeholder="Repeat password"/></div>
+    </div>
+
+    <button class="btn btn-primary btn-full" id="signupBtn" onclick="doSignup()">Create Account &amp; Request Connection</button>
+
+    <div class="auth-footer">Already have an account? <a href="login.html">Sign in</a></div>
+  </div>
+</div>
+
+<script type="module">
+import { userSignup } from "./auth.js";
+import { addInstallationRequest } from "./firestore.js";
+
+const ICONS = { light: '🌙', dark: '☀️' };
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.getElementById('themeBtn').textContent = ICONS[t];
+  localStorage.setItem('gic-theme', t);
+}
+window.toggleTheme = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+applyTheme(localStorage.getItem('gic-theme') || 'light');
+
+window.doSignup = async function() {
+  const fname   = document.getElementById('fname').value.trim();
+  const lname   = document.getElementById('lname').value.trim();
+  const email   = document.getElementById('email').value.trim();
+  const phone   = document.getElementById('phone').value.trim();
+  const address = document.getElementById('address').value.trim();
+  const pincode = document.getElementById('pincode').value.trim();
+  const plan    = document.getElementById('plan').value;
+  const pass    = document.getElementById('pass').value;
+  const cpass   = document.getElementById('cpass').value;
+  const alertBox = document.getElementById('alertBox');
+  const btn = document.getElementById('signupBtn');
+
+  if (!fname || !email || !phone || !address || !pincode || !pass) {
+    alertBox.innerHTML = '<div class="alert alert-error">Please fill all required fields.</div>'; return;
+  }
+  if (pass !== cpass) {
+    alertBox.innerHTML = '<div class="alert alert-error">Passwords do not match.</div>'; return;
+  }
+  if (pass.length < 6) {
+    alertBox.innerHTML = '<div class="alert alert-error">Password must be at least 6 characters.</div>'; return;
+  }
+
+  btn.textContent = 'Creating account…'; btn.disabled = true;
+  const result = await userSignup({
+    name: `${fname} ${lname}`, email, password: pass,
+    phone, address, pincode, preferredPlan: plan
+  });
+  if (result.success) {
+    // Also create an installation request
+    await addInstallationRequest({
+      name: `${fname} ${lname}`, email, phone,
+      address, pincode, plan, source: "signup"
+    });
+    alertBox.innerHTML = '<div class="alert alert-success">Account created! Our team will contact you within 24 hours.</div>';
+    setTimeout(() => window.location.href = 'index.html', 2500);
+  } else {
+    alertBox.innerHTML = `<div class="alert alert-error">${result.error}</div>`;
+    btn.textContent = 'Create Account'; btn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>

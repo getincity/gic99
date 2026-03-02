@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin Dashboard — GETINCITY Broadband</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+/* ── ADMIN LAYOUT ── */
+:root { --sb-w: 240px; }
+.admin-body { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sb-w); flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 200;
+  transition: transform .22s;
+}
+.sb-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sb-logo-main { font-family: 'DM Serif Display', serif; font-size: 1.15rem; color: var(--blue); }
+.sb-logo-sub  { font-size: .7rem; color: var(--text-2); font-weight: 500; margin-top: 2px; }
+.sb-nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+.sb-section-title {
+  font-size: .65rem; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-3);
+  padding: 12px 12px 6px;
+}
+.sb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: var(--r-sm);
+  font-size: .87rem; font-weight: 500; color: var(--text-2);
+  background: none; border: none; cursor: pointer; width: 100%; text-align: left;
+  transition: background .12s, color .12s; margin-bottom: 2px;
+}
+.sb-item:hover { background: var(--surface2); color: var(--text); }
+.sb-item.active { background: var(--blue-dim); color: var(--blue); }
+.sb-item .ic { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+.sb-badge {
+  margin-left: auto; background: var(--blue); color: #fff;
+  font-size: .65rem; font-weight: 700; padding: 2px 7px; border-radius: 100px;
+}
+.sb-foot { padding: 12px 10px; border-top: 1px solid var(--border); }
+.sb-user { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+.sb-av {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--blue); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .9rem; flex-shrink: 0;
+}
+.sb-user-name { font-size: .85rem; font-weight: 600; }
+.sb-user-role { font-size: .72rem; color: var(--text-2); }
+
+/* TOPBAR */
+.admin-main { flex: 1; margin-left: var(--sb-w); display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 24px; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-l { display: flex; align-items: center; gap: 12px; }
+.topbar-title { font-weight: 700; font-size: .97rem; }
+.topbar-bc { font-size: .75rem; color: var(--text-2); }
+.topbar-r { display: flex; align-items: center; gap: 8px; }
+.hbg { display: none; flex-direction: column; gap: 5px; padding: 5px; background: none; border: none; cursor: pointer; }
+.hbg span { display: block; width: 20px; height: 2px; background: var(--text); border-radius: 2px; }
+
+/* CONTENT */
+.admin-content { padding: 24px; flex: 1; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* STAT CARDS */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 22px 20px; box-shadow: var(--shadow-sm);
+}
+.stat-label  { font-size: .76rem; color: var(--text-2); font-weight: 500; margin-bottom: 8px; }
+.stat-value  { font-family: 'DM Serif Display', serif; font-size: 2.2rem; line-height: 1; }
+.stat-value.blue   { color: var(--blue); }
+.stat-value.green  { color: var(--green); }
+.stat-value.orange { color: var(--orange); }
+.stat-sub { font-size: .74rem; color: var(--text-3); margin-top: 5px; }
+
+/* SEARCH BAR */
+.search-row { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; }
+.search-row .fi { max-width: 320px; }
+
+/* PLAN CARD GRID */
+.plan-edit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.plan-edit-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 20px;
+  position: relative;
+}
+.plan-edit-actions { display: flex; gap: 8px; margin-top: 14px; }
+.pec-speed { font-family: 'DM Serif Display', serif; font-size: 1.6rem; color: var(--blue); }
+.pec-name  { font-size: .78rem; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+.pec-price { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+
+/* TOGGLE */
+.toggle {
+  width: 44px; height: 26px; border-radius: 13px;
+  background: var(--border); cursor: pointer; flex-shrink: 0;
+  position: relative; transition: background .2s; border: none;
+}
+.toggle.on { background: var(--blue); }
+.toggle::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.toggle.on::after { left: 21px; }
+.set-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: var(--r-sm); margin-bottom: 8px;
+}
+.set-lbl  { font-size: .9rem; font-weight: 500; }
+.set-desc { font-size: .78rem; color: var(--text-2); margin-top: 2px; }
+
+/* INVOICE */
+.invoice-a4 {
+  background: #fff; color: #000;
+  max-width: 794px; margin-inline: auto;
+  padding: 48px 52px; border: 1px solid #ddd;
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  box-shadow: var(--shadow-lg);
+}
+.inv-header { display: flex; justify-content: space-between; margin-bottom: 36px; }
+.inv-logo { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: #2563eb; }
+.inv-badge { background: #2563eb; color: #fff; padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: .9rem; align-self: flex-start; }
+.inv-section-title { font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .8px; color: #666; margin-bottom: 8px; }
+.inv-table { width: 100%; border-collapse: collapse; margin: 24px 0; }
+.inv-table th { background: #f1f4f8; padding: 8px 12px; text-align: left; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #555; }
+.inv-table td { padding: 10px 12px; border-bottom: 1px solid #eee; }
+.inv-totals { margin-left: auto; width: 280px; }
+.inv-total-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eee; font-size: .88rem; }
+.inv-grand { font-size: 1.05rem; font-weight: 700; color: #2563eb; }
+
+/* RESPONSIVE ADMIN */
+@media(max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,.3); }
+  .admin-main { margin-left: 0; }
+  .hbg { display: flex; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .admin-content { padding: 16px; }
+}
+@media(max-width: 480px) {
+  .stats-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div class="overlay open" id="loginOverlay" style="z-index:9999;background:var(--bg)">
+  <div style="width:100%;max-width:400px;padding:20px">
+    <div style="text-align:right;margin-bottom:16px">
+      <button class="btn-icon" onclick="toggleTheme()" id="loginThemeBtn"></button>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div style="font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--blue);text-align:center;margin-bottom:4px">GETINCITY</div>
+        <div style="font-size:.77rem;color:var(--text-2);text-align:center;margin-bottom:22px">Admin Dashboard</div>
+        <div style="font-weight:700;font-size:1rem;text-align:center;margin-bottom:18px">Admin Sign In</div>
+        <div id="loginAlert"></div>
+        <div class="fg"><label class="fl" for="aEmail">Email</label><input class="fi" id="aEmail" type="email" value="admin@getincity.com"/></div>
+        <div class="fg"><label class="fl" for="aPass">Password</label><input class="fi" id="aPass" type="password" placeholder="••••••••"/></div>
+        <button class="btn btn-primary btn-full" id="loginBtn" onclick="doAdminLogin()">Sign In to Dashboard</button>
+        <div style="text-align:center;margin-top:14px;font-size:.78rem;color:var(--text-3)">admin@getincity.com / gic@99</div>
+        <div style="text-align:center;margin-top:6px"><a href="index.html" style="font-size:.78rem;color:var(--text-2)">← Back to Website</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-body" id="adminBody" style="display:none">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-main">GETINCITY</div>
+      <div class="sb-logo-sub">Admin Dashboard</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section-title">Main</div>
+      <button class="sb-item active" onclick="nav('overview',this)"><span class="ic">📊</span>Overview</button>
+      <button class="sb-item" onclick="nav('customers',this)"><span class="ic">👥</span>Customers<span class="sb-badge" id="custBadge">0</span></button>
+      <button class="sb-item" onclick="nav('installations',this)"><span class="ic">🔧</span>Installations<span class="sb-badge" id="instBadge">0</span></button>
+      <div class="sb-section-title">Management</div>
+      <button class="sb-item" onclick="nav('plans',this)"><span class="ic">📋</span>Plans Manager</button>
+      <button class="sb-item" onclick="nav('offers',this)"><span class="ic">🏷️</span>Offers Manager</button>
+      <button class="sb-item" onclick="nav('gst',this)"><span class="ic">🧾</span>GST Settings</button>
+      <button class="sb-item" onclick="nav('website',this)"><span class="ic">🌐</span>Website Controls</button>
+      <button class="sb-item" onclick="nav('invoice',this)"><span class="ic">📄</span>Invoice Generator</button>
+      <div class="sb-section-title">Other</div>
+      <a class="sb-item" href="index.html" style="text-decoration:none"><span class="ic">🏠</span>View Website</a>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="sb-av">A</div>
+        <div><div class="sb-user-name">Admin</div><div class="sb-user-role">admin@getincity.com</div></div>
+      </div>
+      <button class="sb-item" onclick="doLogout()"><span class="ic">🚪</span>Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <div class="topbar">
+      <div class="topbar-l">
+        <button class="hbg" onclick="toggleSB()"><span></span><span></span><span></span></button>
+        <div>
+          <div class="topbar-title" id="topTitle">Overview</div>
+          <div class="topbar-bc" id="topBc">GETINCITY Admin / Overview</div>
+        </div>
+      </div>
+      <div class="topbar-r">
+        <button class="btn-icon" onclick="toggleTheme()" id="appThemeBtn"></button>
+        <a class="btn btn-ghost btn-sm" href="index.html">Website</a>
+        <button class="btn btn-outline btn-sm" onclick="doLogout()">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- ══ OVERVIEW ══ -->
+      <div class="page active" id="p-overview">
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label">Total Customers</div><div class="stat-value blue" id="ovCust">—</div><div class="stat-sub">Registered accounts</div></div>
+          <div class="stat-card"><div class="stat-label">Pending Installs</div><div class="stat-value orange" id="ovPending">—</div><div class="stat-sub">Awaiting scheduling</div></div>
+          <div class="stat-card"><div class="stat-label">Active Plans</div><div class="stat-value green" id="ovPlans">—</div><div class="stat-sub">Listed on website</div></div>
+          <div class="stat-card"><div class="stat-label">Active Offers</div><div class="stat-value" id="ovOffers">—</div><div class="stat-sub">Live promotions</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Recent Customers</span><button class="btn btn-sm btn-outline" onclick="nav('customers',null)">View All</button></div>
+            <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Plan</th><th>Status</th></tr></thead><tbody id="ovCustTable"></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Recent Installations</span><button class="btn btn-sm btn-outline" onclick="nav('installations',null)">View All</button></div>
+            <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Plan</th><th>Status</th></tr></thead><tbody id="ovInstTable"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CUSTOMERS ══ -->
+      <div class="page" id="p-customers">
+        <div class="search-row">
+          <input class="fi" id="custSearch" placeholder="Search customers…" oninput="filterCust()"/>
+          <button class="btn btn-primary" onclick="openModal('addCust')">+ Add Customer</button>
+          <button class="btn btn-outline" onclick="loadCustomers()">↻ Refresh</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">All Customers</span><span id="custTableCount" style="font-size:.8rem;color:var(--text-2)"></span></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Plan</th><th>Pincode</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="custTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ INSTALLATIONS ══ -->
+      <div class="page" id="p-installations">
+        <div class="search-row">
+          <input class="fi" id="instSearch" placeholder="Search installations…" oninput="filterInst()"/>
+          <select class="fs" id="instStatusFilter" onchange="filterInst()" style="max-width:180px">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button class="btn btn-outline" onclick="loadInstallations()">↻ Refresh</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Installation Requests</span><span id="instTableCount" style="font-size:.8rem;color:var(--text-2)"></span></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Pincode</th><th>Plan</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="instTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PLANS ══ -->
+      <div class="page" id="p-plans">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <h2 style="margin:0">Plans Manager</h2>
+          <button class="btn btn-primary" onclick="openModal('addPlan')">+ Add Plan</button>
+        </div>
+        <div class="plan-edit-grid" id="plansGrid"></div>
+      </div>
+
+      <!-- ══ OFFERS ══ -->
+      <div class="page" id="p-offers">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <h2 style="margin:0">Offers Manager</h2>
+          <button class="btn btn-primary" onclick="openModal('addOffer')">+ Add Offer</button>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Description</th><th>Discount</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="offersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ GST ══ -->
+      <div class="page" id="p-gst">
+        <h2 style="margin-bottom:24px">GST Settings</h2>
+        <div class="card" style="max-width:560px">
+          <div class="card-body">
+            <div class="alert alert-info" style="margin-bottom:20px">Changes here affect invoice generation and plan display pricing.</div>
+            <div class="fg"><label class="fl">GST Rate (%)</label><input class="fi" id="gstRate" type="number" value="18" min="0" max="28"/></div>
+            <div class="fg"><label class="fl">HSN/SAC Code</label><input class="fi" id="gstHSN" value="998422"/></div>
+            <div class="fg"><label class="fl">GST Number (GSTIN)</label><input class="fi" id="gstNum" placeholder="27XXXXX1234A1Z5"/></div>
+            <div class="fg"><label class="fl">State</label><input class="fi" id="gstState" value="Maharashtra"/></div>
+            <div class="set-row" style="margin-bottom:20px">
+              <div><div class="set-lbl">GST Enabled</div><div class="set-desc">Show GST in invoices and pricing</div></div>
+              <button class="toggle on" id="gstToggle" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <button class="btn btn-primary" onclick="saveGSTSettings()">Save GST Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ WEBSITE CONTROLS ══ -->
+      <div class="page" id="p-website">
+        <h2 style="margin-bottom:24px">Website Controls</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+          <div>
+            <div style="font-size:.78rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-3);margin-bottom:12px">Section Visibility</div>
+            <div class="set-row"><div><div class="set-lbl">Show Plans Section</div></div><button class="toggle on" id="wc-plans" onclick="this.classList.toggle('on')"></button></div>
+            <div class="set-row"><div><div class="set-lbl">Show Offers Section</div></div><button class="toggle on" id="wc-offers" onclick="this.classList.toggle('on')"></button></div>
+            <div class="set-row"><div><div class="set-lbl">Show Coverage Checker</div></div><button class="toggle on" id="wc-coverage" onclick="this.classList.toggle('on')"></button></div>
+            <div class="set-row"><div><div class="set-lbl">Installation Form</div></div><button class="toggle on" id="wc-install" onclick="this.classList.toggle('on')"></button></div>
+            <div class="set-row"><div><div class="set-lbl">Maintenance Mode</div><div class="set-desc">Show maintenance page to visitors</div></div><button class="toggle" id="wc-maintenance" onclick="this.classList.toggle('on')"></button></div>
+          </div>
+          <div>
+            <div style="font-size:.78rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-3);margin-bottom:12px">Content Settings</div>
+            <div class="fg"><label class="fl">Hero Title</label><input class="fi" id="wc-heroTitle" value="Fast. Reliable. Affordable."/></div>
+            <div class="fg"><label class="fl">Hero Subtitle</label><input class="fi" id="wc-heroSub" value="High-speed broadband for Aurangabad"/></div>
+            <div class="fg"><label class="fl">WhatsApp Number</label><input class="fi" id="wc-wa" value="7028099480"/></div>
+            <div class="fg"><label class="fl">Support Email</label><input class="fi" id="wc-email" value="support@getincity.com"/></div>
+            <div class="fg"><label class="fl">Covered Pincodes (comma-separated)</label><input class="fi" id="wc-pincodes" value="431001,431002,431003,431004,431005,431006,431007,431008,431009,431010"/></div>
+            <button class="btn btn-primary" onclick="saveWebControls()">Save Website Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ INVOICE ══ -->
+      <div class="page" id="p-invoice">
+        <h2 style="margin-bottom:24px">Invoice Generator</h2>
+        <div style="display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Invoice Details</span></div>
+            <div class="card-body">
+              <div class="fg"><label class="fl">Invoice #</label><input class="fi" id="inv-num" placeholder="GIC-2025-001"/></div>
+              <div class="fg"><label class="fl">Customer Name</label><input class="fi" id="inv-cname" placeholder="Rahul Sharma"/></div>
+              <div class="fg"><label class="fl">Customer Address</label><textarea class="ft" id="inv-addr" placeholder="Full address…" style="min-height:70px"></textarea></div>
+              <div class="fg"><label class="fl">Customer Phone</label><input class="fi" id="inv-phone" placeholder="+91 XXXXX XXXXX"/></div>
+              <div class="fg"><label class="fl">Plan / Service</label><input class="fi" id="inv-service" placeholder="Smart Plan - 75 Mbps"/></div>
+              <div class="grid-2">
+                <div class="fg"><label class="fl">Amount (₹)</label><input class="fi" id="inv-amount" type="number" value="799"/></div>
+                <div class="fg"><label class="fl">GST (%)</label><input class="fi" id="inv-gst" type="number" value="18"/></div>
+              </div>
+              <div class="fg"><label class="fl">Billing Period</label><input class="fi" id="inv-period" placeholder="01 June 2025 – 30 June 2025"/></div>
+              <div class="fg"><label class="fl">Due Date</label><input class="fi" id="inv-due" type="date"/></div>
+              <div style="display:flex;gap:10px">
+                <button class="btn btn-primary" onclick="generateInvoice()">Preview Invoice</button>
+                <button class="btn btn-outline" onclick="printInvoice()">🖨️ Print / PDF</button>
+              </div>
+            </div>
+          </div>
+          <div id="invoicePreview" style="display:none">
+            <div class="invoice-a4" id="invoiceA4"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </div><!-- /admin-main -->
+</div><!-- /admin-body -->
+
+<!-- ════════ MODALS ════════ -->
+
+<!-- Add/Edit Customer -->
+<div class="overlay" id="modal-addCust">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="custModalTitle">Add Customer</div>
+      <button class="modal-close" onclick="closeModal('addCust')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editCustId"/>
+      <div class="grid-2">
+        <div class="fg"><label class="fl">Full Name *</label><input class="fi" id="cm-name" placeholder="Rahul Sharma"/></div>
+        <div class="fg"><label class="fl">Phone *</label><input class="fi" id="cm-phone" type="tel" placeholder="+91 XXXXX"/></div>
+      </div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="cm-email" type="email" placeholder="you@example.com"/></div>
+      <div class="fg"><label class="fl">Address</label><input class="fi" id="cm-address" placeholder="Colony, Area…"/></div>
+      <div class="grid-2">
+        <div class="fg"><label class="fl">Pincode</label><input class="fi" id="cm-pincode" placeholder="431001"/></div>
+        <div class="fg"><label class="fl">Plan</label>
+          <select class="fs" id="cm-plan">
+            <option value="">Select Plan</option>
+            <option>Starter - ₹399 (20 Mbps)</option>
+            <option>Basic - ₹599 (40 Mbps)</option>
+            <option>Smart - ₹799 (75 Mbps)</option>
+            <option>Ultra - ₹1099 (150 Mbps)</option>
+            <option>Pro - ₹1499 (300 Mbps)</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Status</label>
+        <select class="fs" id="cm-status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="suspended">Suspended</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('addCust')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCust()">Save Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Plan -->
+<div class="overlay" id="modal-addPlan">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="planModalTitle">Add Plan</div>
+      <button class="modal-close" onclick="closeModal('addPlan')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editPlanId"/>
+      <div class="grid-2">
+        <div class="fg"><label class="fl">Plan Name *</label><input class="fi" id="pm-name" placeholder="Smart"/></div>
+        <div class="fg"><label class="fl">Speed *</label><input class="fi" id="pm-speed" placeholder="75 Mbps"/></div>
+      </div>
+      <div class="grid-2">
+        <div class="fg"><label class="fl">Price (₹) *</label><input class="fi" id="pm-price" type="number" placeholder="799"/></div>
+        <div class="fg"><label class="fl">Data</label><input class="fi" id="pm-data" value="Unlimited"/></div>
+      </div>
+      <div class="grid-2">
+        <div class="fg"><label class="fl">Validity</label><input class="fi" id="pm-validity" value="30 days"/></div>
+        <div class="fg"><label class="fl">Mark as Popular</label>
+          <select class="fs" id="pm-popular"><option value="false">No</option><option value="true">Yes</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('addPlan')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePlanItem()">Save Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Offer -->
+<div class="overlay" id="modal-addOffer">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="offerModalTitle">Add Offer</div>
+      <button class="modal-close" onclick="closeModal('addOffer')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editOfferId"/>
+      <div class="fg"><label class="fl">Offer Title *</label><input class="fi" id="om-title" placeholder="Summer Offer — Free Installation"/></div>
+      <div class="fg"><label class="fl">Description</label><textarea class="ft" id="om-desc" placeholder="Offer details…"></textarea></div>
+      <div class="grid-2">
+        <div class="fg"><label class="fl">Discount / Value</label><input class="fi" id="om-discount" placeholder="₹500 off or Free Month"/></div>
+        <div class="fg"><label class="fl">Expiry Date</label><input class="fi" id="om-expiry" type="date"/></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('addOffer')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveOfferItem()">Save Offer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Update Install Status -->
+<div class="overlay" id="modal-instStatus">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head">
+      <div class="modal-title">Update Installation Status</div>
+      <button class="modal-close" onclick="closeModal('instStatus')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editInstId"/>
+      <div class="fg"><label class="fl">New Status</label>
+        <select class="fs" id="instStatusVal">
+          <option value="pending">Pending</option>
+          <option value="scheduled">Scheduled</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Technician Notes</label><textarea class="ft" id="instNotes" placeholder="Internal notes…"></textarea></div>
+      <div class="fg"><label class="fl">Scheduled Date</label><input class="fi" id="instSchedDate" type="date"/></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('instStatus')">Cancel</button>
+      <button class="btn btn-primary" onclick="updateInstStatus()">Update Status</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { adminLogin, logout, requireAdmin } from "./auth.js";
+import {
+  getCustomers, addCustomer, updateCustomer, deleteCustomer, listenCustomers,
+  getInstallRequests, updateInstallation, deleteInstallation, listenInstallations,
+  getPlans, savePlan, deletePlan,
+  getOffers, saveOffer, deleteOffer,
+  getGST, saveGST,
+  getWebsiteControls, saveWebsiteControls, saveCoverage,
+  saveInvoice
+} from "./firestore.js";
+
+// ── Theme ──────────────────────────────────────────────────
+const ICONS = { light: '🌙', dark: '☀️' };
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  ['loginThemeBtn','appThemeBtn'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=ICONS[t]; });
+  localStorage.setItem('gic-theme', t);
+}
+window.toggleTheme = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+applyTheme(localStorage.getItem('gic-theme') || 'dark');
+
+// ── Toast ──────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+window.showToast = showToast;
+
+// ── Sidebar ────────────────────────────────────────────────
+window.toggleSB = () => document.getElementById('sidebar').classList.toggle('open');
+document.addEventListener('click', e => {
+  const sb = document.getElementById('sidebar');
+  if (!sb.contains(e.target) && !e.target.closest('.hbg')) sb.classList.remove('open');
+});
+
+// ── Pages ──────────────────────────────────────────────────
+const PAGE_LABELS = {
+  overview:'Overview', customers:'Customers', installations:'Installations',
+  plans:'Plans Manager', offers:'Offers Manager', gst:'GST Settings',
+  website:'Website Controls', invoice:'Invoice Generator'
+};
+window.nav = function(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  const lbl = PAGE_LABELS[id] || id;
+  document.getElementById('topTitle').textContent = lbl;
+  document.getElementById('topBc').textContent = 'GETINCITY Admin / ' + lbl;
+  if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
+  // lazy load
+  if (id === 'customers') loadCustomers();
+  if (id === 'installations') loadInstallations();
+  if (id === 'plans') loadPlans();
+  if (id === 'offers') loadOffers();
+  if (id === 'gst') loadGST();
+  if (id === 'website') loadWebControls();
+};
+
+// ── Auth ───────────────────────────────────────────────────
+window.doAdminLogin = async function() {
+  const email = document.getElementById('aEmail').value.trim();
+  const pass  = document.getElementById('aPass').value;
+  const btn   = document.getElementById('loginBtn');
+  const alert = document.getElementById('loginAlert');
+  btn.textContent = 'Signing in…'; btn.disabled = true;
+  const result = await adminLogin({ email, password: pass });
+  if (result.success) {
+    document.getElementById('loginOverlay').classList.remove('open');
+    document.getElementById('adminBody').style.display = 'flex';
+    initDashboard();
+  } else {
+    alert.innerHTML = `<div class="alert alert-error">${result.error}</div>`;
+    btn.textContent = 'Sign In to Dashboard'; btn.disabled = false;
+  }
+};
+window.doLogout = async function() {
+  if (!confirm('Sign out?')) return;
+  await logout();
+  document.getElementById('adminBody').style.display = 'none';
+  document.getElementById('loginOverlay').classList.add('open');
+  document.getElementById('aPass').value = '';
+};
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('loginOverlay').classList.contains('open')) window.doAdminLogin();
+});
+
+// ── Dashboard Init ─────────────────────────────────────────
+let allCustomers = [], allInstalls = [], allPlans = [], allOffers = [];
+
+async function initDashboard() {
+  // Listen real-time
+  listenCustomers(data => {
+    allCustomers = data;
+    document.getElementById('ovCust').textContent = data.length;
+    document.getElementById('custBadge').textContent = data.length;
+    renderCustTable(data.slice(0,5), 'ovCustTable', true);
+  });
+  listenInstallations(data => {
+    allInstalls = data;
+    const pending = data.filter(i => i.status === 'pending').length;
+    document.getElementById('ovPending').textContent = pending;
+    document.getElementById('instBadge').textContent = pending;
+    renderInstTable(data.slice(0,5), 'ovInstTable', true);
+  });
+  const plans = await getPlans();
+  allPlans = plans;
+  document.getElementById('ovPlans').textContent = plans.filter(p=>p.active!==false).length;
+  const offers = await getOffers();
+  allOffers = offers;
+  document.getElementById('ovOffers').textContent = offers.filter(o=>o.active!==false).length;
+}
+
+// ── CUSTOMERS ──────────────────────────────────────────────
+window.loadCustomers = async function() {
+  const data = allCustomers.length ? allCustomers : await getCustomers();
+  allCustomers = data;
+  renderCustTable(data, 'custTable', false);
+  document.getElementById('custTableCount').textContent = data.length + ' total';
+};
+function renderCustTable(data, tbodyId, mini) {
+  const tbody = document.getElementById(tbodyId);
+  if (!data.length) { tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-3);padding:20px">No customers found</td></tr>`; return; }
+  tbody.innerHTML = data.map(c => mini
+    ? `<tr><td>${c.name||'—'}</td><td><span class="badge badge-blue">${c.plan||'—'}</span></td><td><span class="badge ${c.status==='active'?'badge-green':'badge-grey'}">${c.status||'—'}</span></td></tr>`
+    : `<tr>
+        <td><strong>${c.name||'—'}</strong></td>
+        <td>${c.email||'—'}</td>
+        <td>${c.phone||'—'}</td>
+        <td><span class="badge badge-blue">${c.plan||'No plan'}</span></td>
+        <td>${c.pincode||'—'}</td>
+        <td><span class="badge ${c.status==='active'?'badge-green':c.status==='suspended'?'badge-red':'badge-grey'}">${c.status||'—'}</span></td>
+        <td>
+          <button class="btn btn-sm btn-outline" onclick="editCust('${c.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" style="margin-left:4px" onclick="deleteCustItem('${c.id}')">Del</button>
+        </td>
+      </tr>`
+  ).join('');
+}
+window.filterCust = () => {
+  const q = document.getElementById('custSearch').value.toLowerCase();
+  renderCustTable(allCustomers.filter(c =>
+    (c.name||'').toLowerCase().includes(q) || (c.email||'').toLowerCase().includes(q) ||
+    (c.phone||'').includes(q) || (c.pincode||'').includes(q)
+  ), 'custTable', false);
+};
+window.editCust = function(id) {
+  const c = allCustomers.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('editCustId').value = id;
+  document.getElementById('custModalTitle').textContent = 'Edit Customer';
+  document.getElementById('cm-name').value    = c.name || '';
+  document.getElementById('cm-phone').value   = c.phone || '';
+  document.getElementById('cm-email').value   = c.email || '';
+  document.getElementById('cm-address').value = c.address || '';
+  document.getElementById('cm-pincode').value = c.pincode || '';
+  document.getElementById('cm-plan').value    = c.plan || '';
+  document.getElementById('cm-status').value  = c.status || 'active';
+  openModal('addCust');
+};
+window.saveCust = async function() {
+  const id = document.getElementById('editCustId').value;
+  const data = {
+    name:    document.getElementById('cm-name').value.trim(),
+    phone:   document.getElementById('cm-phone').value.trim(),
+    email:   document.getElementById('cm-email').value.trim(),
+    address: document.getElementById('cm-address').value.trim(),
+    pincode: document.getElementById('cm-pincode').value.trim(),
+    plan:    document.getElementById('cm-plan').value,
+    status:  document.getElementById('cm-status').value,
+  };
+  if (!data.name || !data.phone) { showToast('Name and Phone are required', 'error'); return; }
+  const result = id ? await updateCustomer(id, data) : await addCustomer(data);
+  if (result.success) { showToast(id ? 'Customer updated' : 'Customer added', 'success'); closeModal('addCust'); loadCustomers(); }
+  else showToast(result.error, 'error');
+};
+window.deleteCustItem = async function(id) {
+  if (!confirm('Delete this customer?')) return;
+  const r = await deleteCustomer(id);
+  if (r.success) { showToast('Customer deleted', 'success'); loadCustomers(); }
+  else showToast(r.error, 'error');
+};
+
+// ── INSTALLATIONS ──────────────────────────────────────────
+window.loadInstallations = async function() {
+  const data = allInstalls.length ? allInstalls : await getInstallRequests();
+  allInstalls = data;
+  renderInstTable(data, 'instTable', false);
+  document.getElementById('instTableCount').textContent = data.length + ' total';
+};
+function renderInstTable(data, tbodyId, mini) {
+  const tbody = document.getElementById(tbodyId);
+  if (!data.length) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-3);padding:20px">No installation requests</td></tr>`; return; }
+  tbody.innerHTML = data.map(i => {
+    const sc = { pending:'badge-orange', scheduled:'badge-blue', completed:'badge-green', cancelled:'badge-red' };
+    if (mini) return `<tr><td>${i.name||'—'}</td><td><span class="badge badge-blue">${i.plan||'—'}</span></td><td><span class="badge ${sc[i.status]||'badge-grey'}">${i.status||'—'}</span></td></tr>`;
+    return `<tr>
+      <td><strong>${i.name||'—'}</strong></td>
+      <td>${i.phone||'—'}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.address||'—'}</td>
+      <td>${i.pincode||'—'}</td>
+      <td><span class="badge badge-blue">${i.plan||'—'}</span></td>
+      <td>${i.preferredDate||'—'}</td>
+      <td><span class="badge ${sc[i.status]||'badge-grey'}">${i.status||'pending'}</span></td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="openInstStatus('${i.id}','${i.status||'pending'}')">Update</button>
+        <button class="btn btn-sm btn-danger" style="margin-left:4px" onclick="deleteInstItem('${i.id}')">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+window.filterInst = () => {
+  const q = document.getElementById('instSearch').value.toLowerCase();
+  const st = document.getElementById('instStatusFilter').value;
+  renderInstTable(allInstalls.filter(i =>
+    ((i.name||'').toLowerCase().includes(q) || (i.phone||'').includes(q) || (i.pincode||'').includes(q)) &&
+    (!st || i.status === st)
+  ), 'instTable', false);
+};
+window.openInstStatus = (id, status) => {
+  document.getElementById('editInstId').value = id;
+  document.getElementById('instStatusVal').value = status || 'pending';
+  document.getElementById('instNotes').value = '';
+  openModal('instStatus');
+};
+window.updateInstStatus = async function() {
+  const id     = document.getElementById('editInstId').value;
+  const status = document.getElementById('instStatusVal').value;
+  const notes  = document.getElementById('instNotes').value;
+  const date   = document.getElementById('instSchedDate').value;
+  const r = await updateInstallation(id, { status, notes, scheduledDate: date });
+  if (r.success) { showToast('Installation updated', 'success'); closeModal('instStatus'); loadInstallations(); }
+  else showToast(r.error, 'error');
+};
+window.deleteInstItem = async function(id) {
+  if (!confirm('Delete this installation request?')) return;
+  const r = await deleteInstallation(id);
+  if (r.success) { showToast('Deleted', 'success'); loadInstallations(); }
+  else showToast(r.error, 'error');
+};
+
+// ── PLANS ──────────────────────────────────────────────────
+window.loadPlans = async function() {
+  const plans = await getPlans(); allPlans = plans;
+  document.getElementById('plansGrid').innerHTML = plans.map(p => `
+    <div class="plan-edit-card">
+      <div class="pec-name">${p.name}</div>
+      <div class="pec-speed">${p.speed}</div>
+      <div style="font-size:.78rem;color:var(--text-2);margin:4px 0">${p.data} · ${p.validity}</div>
+      <div class="pec-price">₹${(p.price||0).toLocaleString()}</div>
+      ${p.popular ? '<span class="badge badge-orange" style="margin-top:8px">Popular</span>' : ''}
+      <div class="plan-edit-actions">
+        <button class="btn btn-sm btn-outline" onclick="editPlanItem('${p.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deletePlanItem('${p.id}')">Delete</button>
+      </div>
+    </div>`).join('');
+};
+window.editPlanItem = function(id) {
+  const p = allPlans.find(x => x.id === id); if (!p) return;
+  document.getElementById('editPlanId').value = id;
+  document.getElementById('planModalTitle').textContent = 'Edit Plan';
+  document.getElementById('pm-name').value     = p.name || '';
+  document.getElementById('pm-speed').value    = p.speed || '';
+  document.getElementById('pm-price').value    = p.price || '';
+  document.getElementById('pm-data').value     = p.data || 'Unlimited';
+  document.getElementById('pm-validity').value = p.validity || '30 days';
+  document.getElementById('pm-popular').value  = p.popular ? 'true' : 'false';
+  openModal('addPlan');
+};
+window.savePlanItem = async function() {
+  const id = document.getElementById('editPlanId').value;
+  const data = {
+    name:     document.getElementById('pm-name').value.trim(),
+    speed:    document.getElementById('pm-speed').value.trim(),
+    price:    parseFloat(document.getElementById('pm-price').value) || 0,
+    data:     document.getElementById('pm-data').value.trim(),
+    validity: document.getElementById('pm-validity').value.trim(),
+    popular:  document.getElementById('pm-popular').value === 'true',
+    active:   true
+  };
+  if (!data.name || !data.price) { showToast('Name and Price required', 'error'); return; }
+  const r = await savePlan(data, id || null);
+  if (r.success) { showToast('Plan saved', 'success'); closeModal('addPlan'); loadPlans(); }
+  else showToast(r.error, 'error');
+};
+window.deletePlanItem = async function(id) {
+  if (!confirm('Delete this plan?')) return;
+  const r = await deletePlan(id);
+  if (r.success) { showToast('Plan deleted', 'success'); loadPlans(); }
+  else showToast(r.error, 'error');
+};
+
+// ── OFFERS ─────────────────────────────────────────────────
+window.loadOffers = async function() {
+  const offers = await getOffers(); allOffers = offers;
+  const tbody = document.getElementById('offersTable');
+  if (!offers.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:20px">No offers yet</td></tr>'; return; }
+  tbody.innerHTML = offers.map(o => `
+    <tr>
+      <td><strong>${o.title||'—'}</strong></td>
+      <td style="max-width:200px">${o.description||'—'}</td>
+      <td>${o.discount||'—'}</td>
+      <td>${o.expiry||'—'}</td>
+      <td><span class="badge ${o.active?'badge-green':'badge-grey'}">${o.active?'Active':'Inactive'}</span></td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="editOfferItem('${o.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" style="margin-left:4px" onclick="deleteOfferItem('${o.id}')">Del</button>
+      </td>
+    </tr>`).join('');
+};
+window.editOfferItem = function(id) {
+  const o = allOffers.find(x => x.id === id); if (!o) return;
+  document.getElementById('editOfferId').value = id;
+  document.getElementById('offerModalTitle').textContent = 'Edit Offer';
+  document.getElementById('om-title').value   = o.title || '';
+  document.getElementById('om-desc').value    = o.description || '';
+  document.getElementById('om-discount').value = o.discount || '';
+  document.getElementById('om-expiry').value  = o.expiry || '';
+  openModal('addOffer');
+};
+window.saveOfferItem = async function() {
+  const id = document.getElementById('editOfferId').value;
+  const data = {
+    title:       document.getElementById('om-title').value.trim(),
+    description: document.getElementById('om-desc').value.trim(),
+    discount:    document.getElementById('om-discount').value.trim(),
+    expiry:      document.getElementById('om-expiry').value,
+    active:      true
+  };
+  if (!data.title) { showToast('Offer title required', 'error'); return; }
+  const r = await saveOffer(data, id || null);
+  if (r.success) { showToast('Offer saved', 'success'); closeModal('addOffer'); loadOffers(); }
+  else showToast(r.error, 'error');
+};
+window.deleteOfferItem = async function(id) {
+  if (!confirm('Delete this offer?')) return;
+  const r = await deleteOffer(id);
+  if (r.success) { showToast('Offer deleted', 'success'); loadOffers(); }
+  else showToast(r.error, 'error');
+};
+
+// ── GST ────────────────────────────────────────────────────
+window.loadGST = async function() {
+  const g = await getGST();
+  document.getElementById('gstRate').value  = g.rate || 18;
+  document.getElementById('gstHSN').value   = g.hsn  || '998422';
+  document.getElementById('gstNum').value   = g.gstin || '';
+  document.getElementById('gstState').value = g.state || 'Maharashtra';
+  if (!g.enabled) document.getElementById('gstToggle').classList.remove('on');
+};
+window.saveGSTSettings = async function() {
+  const data = {
+    rate:    parseFloat(document.getElementById('gstRate').value) || 18,
+    hsn:     document.getElementById('gstHSN').value,
+    gstin:   document.getElementById('gstNum').value,
+    state:   document.getElementById('gstState').value,
+    enabled: document.getElementById('gstToggle').classList.contains('on')
+  };
+  const r = await saveGST(data);
+  showToast(r.success ? 'GST settings saved' : r.error, r.success ? 'success' : 'error');
+};
+
+// ── WEBSITE CONTROLS ───────────────────────────────────────
+window.loadWebControls = async function() {
+  const wc = await getWebsiteControls();
+  if (!wc.showPlans)    document.getElementById('wc-plans').classList.remove('on');
+  if (!wc.showOffers)   document.getElementById('wc-offers').classList.remove('on');
+  if (!wc.showCoverage) document.getElementById('wc-coverage').classList.remove('on');
+  if (!wc.showInstallForm) document.getElementById('wc-install').classList.remove('on');
+  if (wc.maintenanceMode) document.getElementById('wc-maintenance').classList.add('on');
+  if (wc.heroTitle) document.getElementById('wc-heroTitle').value = wc.heroTitle;
+  if (wc.heroSubtitle) document.getElementById('wc-heroSub').value = wc.heroSubtitle;
+  if (wc.whatsappNumber) document.getElementById('wc-wa').value = wc.whatsappNumber;
+  if (wc.supportEmail) document.getElementById('wc-email').value = wc.supportEmail;
+};
+window.saveWebControls = async function() {
+  const pincodes = document.getElementById('wc-pincodes').value.split(',').map(p => p.trim()).filter(Boolean);
+  const data = {
+    showPlans:    document.getElementById('wc-plans').classList.contains('on'),
+    showOffers:   document.getElementById('wc-offers').classList.contains('on'),
+    showCoverage: document.getElementById('wc-coverage').classList.contains('on'),
+    showInstallForm: document.getElementById('wc-install').classList.contains('on'),
+    maintenanceMode: document.getElementById('wc-maintenance').classList.contains('on'),
+    heroTitle:    document.getElementById('wc-heroTitle').value,
+    heroSubtitle: document.getElementById('wc-heroSub').value,
+    whatsappNumber: document.getElementById('wc-wa').value,
+    supportEmail: document.getElementById('wc-email').value,
+  };
+  const r1 = await saveWebsiteControls(data);
+  const r2 = await saveCoverage(pincodes);
+  showToast(r1.success ? 'Website settings saved' : r1.error, r1.success ? 'success' : 'error');
+};
+
+// ── INVOICE ────────────────────────────────────────────────
+window.generateInvoice = function() {
+  const num     = document.getElementById('inv-num').value || 'GIC-001';
+  const cname   = document.getElementById('inv-cname').value || 'Customer';
+  const addr    = document.getElementById('inv-addr').value || '';
+  const phone   = document.getElementById('inv-phone').value || '';
+  const service = document.getElementById('inv-service').value || 'Broadband Plan';
+  const amount  = parseFloat(document.getElementById('inv-amount').value) || 0;
+  const gstRate = parseFloat(document.getElementById('inv-gst').value) || 18;
+  const period  = document.getElementById('inv-period').value || '';
+  const due     = document.getElementById('inv-due').value || '';
+  const gstAmt  = +(amount * gstRate / 100).toFixed(2);
+  const total   = +(amount + gstAmt).toFixed(2);
+  const today   = new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+
+  document.getElementById('invoiceA4').innerHTML = `
+    <div class="inv-header">
+      <div>
+        <div class="inv-logo">GETINCITY</div>
+        <div style="font-size:11px;color:#666;margin-top:4px">BROADBAND SERVICES</div>
+        <div style="font-size:11px;color:#555;margin-top:8px;line-height:1.6">
+          Arif Colony, Aurangabad, Maharashtra<br>
+          support@getincity.com · +91 70280 99480
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="inv-badge">TAX INVOICE</div>
+        <div style="margin-top:12px;font-size:11px;color:#555;line-height:1.7">
+          <strong>Invoice #:</strong> ${num}<br>
+          <strong>Date:</strong> ${today}<br>
+          <strong>Due:</strong> ${due || 'On receipt'}
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:28px">
+      <div>
+        <div class="inv-section-title">Bill To</div>
+        <div style="line-height:1.7;font-size:12.5px">
+          <strong>${cname}</strong><br>${addr}<br>${phone}
+        </div>
+      </div>
+      <div>
+        <div class="inv-section-title">Billing Period</div>
+        <div style="font-size:12.5px;line-height:1.7">${period || '—'}</div>
+      </div>
+    </div>
+    <table class="inv-table">
+      <thead><tr><th>#</th><th>Service / Description</th><th>HSN</th><th>Amount</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>${service}</td><td>998422</td><td style="text-align:right">₹${amount.toLocaleString('en-IN', {minimumFractionDigits:2})}</td></tr>
+      </tbody>
+    </table>
+    <div class="inv-totals">
+      <div class="inv-total-row"><span>Sub Total</span><span>₹${amount.toLocaleString('en-IN',{minimumFractionDigits:2})}</span></div>
+      <div class="inv-total-row"><span>GST @ ${gstRate}%</span><span>₹${gstAmt.toLocaleString('en-IN',{minimumFractionDigits:2})}</span></div>
+      <div class="inv-total-row inv-grand"><span>Total</span><span>₹${total.toLocaleString('en-IN',{minimumFractionDigits:2})}</span></div>
+    </div>
+    <div style="margin-top:36px;border-top:1px solid #eee;padding-top:18px;font-size:11px;color:#888;text-align:center">
+      Thank you for choosing GETINCITY Broadband · Payment due by ${due || 'receipt'}<br>
+      For queries: support@getincity.com · +91 70280 99480
+    </div>`;
+  document.getElementById('invoicePreview').style.display = 'block';
+  saveInvoice({ num, customerName:cname, amount, gst:gstAmt, total, period, service });
+};
+window.printInvoice = () => window.print();
+
+// ── Modals ─────────────────────────────────────────────────
+window.openModal = function(id) {
+  if (id === 'addCust') {
+    document.getElementById('editCustId').value = '';
+    document.getElementById('custModalTitle').textContent = 'Add Customer';
+    ['cm-name','cm-phone','cm-email','cm-address','cm-pincode'].forEach(k => document.getElementById(k).value = '');
+  }
+  if (id === 'addPlan') {
+    document.getElementById('editPlanId').value = '';
+    document.getElementById('planModalTitle').textContent = 'Add Plan';
+    ['pm-name','pm-speed','pm-price'].forEach(k => document.getElementById(k).value = '');
+  }
+  if (id === 'addOffer') {
+    document.getElementById('editOfferId').value = '';
+    document.getElementById('offerModalTitle').textContent = 'Add Offer';
+    ['om-title','om-desc','om-discount','om-expiry'].forEach(k => document.getElementById(k).value = '');
+  }
+  document.getElementById('modal-' + id).classList.add('open');
+};
+window.closeModal = (id) => document.getElementById('modal-' + id).classList.remove('open');
+
+// Set today's invoice date default
+document.getElementById('inv-due').value = new Date(Date.now() + 15*864e5).toISOString().split('T')[0];
+document.getElementById('inv-num').value = 'GIC-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*900)+100);
+</script>
+
+<style>
+@media print {
+  .sidebar, .topbar, .admin-content > *:not(#p-invoice), .hbg, .topbar-r, button { display: none !important; }
+  .admin-main { margin-left: 0 !important; }
+  #p-invoice { display: block !important; }
+  .invoice-a4 { box-shadow: none !important; border: none !important; }
+}
+</style>
+</body>
+</html>

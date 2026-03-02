@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Customer Login — GETINCITY Broadband</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+body { display: flex; flex-direction: column; min-height: 100vh; }
+.auth-page {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 32px 20px; background: var(--bg);
+}
+.auth-card {
+  width: 100%; max-width: 420px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-xl); padding: 40px 36px;
+  box-shadow: var(--shadow-lg);
+}
+.auth-logo {
+  font-family: 'DM Serif Display', serif; font-size: 1.5rem;
+  color: var(--blue); text-align: center; margin-bottom: 4px;
+}
+.auth-tag { font-size: .78rem; color: var(--text-2); text-align: center; margin-bottom: 28px; }
+.auth-title { font-size: 1.15rem; font-weight: 700; text-align: center; margin-bottom: 6px; }
+.auth-desc { font-size: .84rem; color: var(--text-2); text-align: center; line-height: 1.55; margin-bottom: 24px; }
+.auth-footer { text-align: center; font-size: .83rem; color: var(--text-2); margin-top: 20px; }
+.auth-footer a { color: var(--blue); font-weight: 600; }
+.auth-top { display: flex; justify-content: flex-end; padding: 12px 5% 0; }
+</style>
+</head>
+<body>
+<div class="auth-top">
+  <button class="btn-icon" id="themeBtn" onclick="toggleTheme()"></button>
+</div>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">GETINCITY</div>
+    <div class="auth-tag">Customer Portal</div>
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-desc">Sign in to manage your connection, view bills, and get support.</div>
+
+    <div id="alertBox"></div>
+    <div class="fg"><label class="fl" for="email">Email Address</label><input class="fi" id="email" type="email" placeholder="you@example.com" autocomplete="email"/></div>
+    <div class="fg"><label class="fl" for="pass">Password</label><input class="fi" id="pass" type="password" placeholder="••••••••" autocomplete="current-password"/></div>
+    <button class="btn btn-primary btn-full" id="loginBtn" onclick="doLogin()">Sign In</button>
+
+    <div class="divider"><hr><span>or</span><hr></div>
+    <a class="btn btn-whatsapp btn-full" href="https://wa.me/917028099480?text=I+need+help+logging+in" target="_blank">💬 Get Help on WhatsApp</a>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="signup.html">Sign up</a><br>
+      <a href="admin-dashboard.html" style="color:var(--text-3);font-size:.75rem">Admin login →</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { userLogin } from "./auth.js";
+
+const ICONS = { light: '🌙', dark: '☀️' };
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.getElementById('themeBtn').textContent = ICONS[t];
+  localStorage.setItem('gic-theme', t);
+}
+window.toggleTheme = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+applyTheme(localStorage.getItem('gic-theme') || 'light');
+
+window.doLogin = async function() {
+  const email = document.getElementById('email').value.trim();
+  const pass  = document.getElementById('pass').value;
+  const btn   = document.getElementById('loginBtn');
+  const alert = document.getElementById('alertBox');
+  if (!email || !pass) { alert.innerHTML = '<div class="alert alert-error">Please enter email and password.</div>'; return; }
+  btn.textContent = 'Signing in…'; btn.disabled = true;
+  const result = await userLogin({ email, password: pass });
+  if (result.success) {
+    alert.innerHTML = '<div class="alert alert-success">Login successful! Redirecting…</div>';
+    setTimeout(() => window.location.href = 'index.html', 1200);
+  } else {
+    alert.innerHTML = `<div class="alert alert-error">${result.error}</div>`;
+    btn.textContent = 'Sign In'; btn.disabled = false;
+  }
+};
+
+// Allow Enter key
+document.addEventListener('keydown', e => { if (e.key === 'Enter') window.doLogin(); });
+</script>
+</body>
+</html>
